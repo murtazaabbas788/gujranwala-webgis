@@ -952,7 +952,7 @@ COMSATS University Islamabad, Pakistan
 |---|---|
 | Course | Web GIS Applications |
 | Course code | MET418 |
-| Project type | Individual academic and portfolio project |
+| Project type | Individual academic and   project |
 | Research topic | Urban Development and Vegetation Loss |
 | Study location | Gujranwala, Pakistan |
 | Institution | COMSATS University Islamabad |
