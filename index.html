@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    name="description"
+    content="Explore urban growth and vegetation in Gujranwala District, Pakistan, through satellite imagery and local statistics for 2019 and 2025."
+  />
+  <title>Gujranwala | Urban Growth & Vegetation Change</title>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-layers"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+          />
+          <path
+            d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+          />
+          <path
+            d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+          />
+        </svg>
+      </div>
+      <div class="identity">
+        <strong>Gujranwala</strong>
+        <small>Urban growth & vegetation change</small>
+      </div>
+      <form class="push" id="searchForm">
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-search"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="search"
+          placeholder="Search town or grid ID"
+          aria-label="Search city or grid ID"
+          list="places"
+        />
+        <kbd>/</kbd>
+        <datalist id="places"></datalist>
+      </form>
+      <button id="mobile" aria-label="Toggle menu">
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-menu"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+      </button>
+      <button
+        id="theme"
+        title="Switch dashboard theme"
+        aria-label="Switch dashboard theme"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-moon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-sun"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+      </button>
+      <button class="desktop" id="about">
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-info"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        </svg>
+        About
+      </button>
+      <button class="desktop" id="download">
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-download"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" x2="12" y1="15" y2="3" />
+        </svg>
+        Downloads
+      </button>
+    </header>
+    <main>
+      <aside>
+        <nav>
+          <button>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-layout-dashboard"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="7" height="9" x="3" y="3" rx="1" />
+              <rect width="7" height="5" x="14" y="3" rx="1" />
+              <rect width="7" height="9" x="14" y="12" rx="1" />
+              <rect width="7" height="5" x="3" y="16" rx="1" />
+            </svg>
+            Overview
+          </button>
+          <button>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-layers"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+              />
+              <path
+                d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+              />
+              <path
+                d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+              />
+            </svg>
+            Layers
+          </button>
+          <button>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-scan-search"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="m16 16-1.9-1.9" />
+            </svg>
+            Analysis
+          </button>
+        </nav>
+        <form id="mini">
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-search"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            list="places"
+            placeholder="Search town or grid ID"
+            aria-label="Find town or cell"
+          />
+          <button>Go</button>
+        </form>
+        <article></article>
+      </aside>
+      <section>
+        <div id="map"></div>
+        <div class="float flex tools">
+          <button id="hide" title="Toggle panel">
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-panel-left"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M9 3v18" />
+            </svg>
+          </button>
+          <button>2019</button>
+          <button>2025</button>
+          <button>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-columns-2"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M12 3v18" />
+            </svg>
+            Compare
+          </button>
+          <button>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-trending-up-down"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M14.828 14.828 21 21" />
+              <path d="M21 16v5h-5" />
+              <path d="m21 3-9 9-4-4-6 6" />
+              <path d="M21 8V3h-5" />
+            </svg>
+            Change
+          </button>
+        </div>
+        <div class="float zoom">
+          <button title="Zoom in">
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-plus"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+          </button>
+          <button title="Zoom out">
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-minus"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12h14" />
+            </svg>
+          </button>
+          <button title="Fit district">
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-house"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+              <path
+                d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+              />
+            </svg>
+          </button>
+          <button title="My location">
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-locate-fixed"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="2" x2="5" y1="12" y2="12" />
+              <line x1="19" x2="22" y1="12" y2="12" />
+              <line x1="12" x2="12" y1="2" y2="5" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+              <circle cx="12" cy="12" r="7" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+          <button title="Fullscreen">
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-maximize"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </button>
+        </div>
+        <select class="float base" aria-label="Basemap">
+          <option>Light map</option>
+          <option>Street map</option>
+          <option>Dark map</option>
+          <option>Offline</option>
+        </select>
+        <div class="float legend"></div>
+        <div hidden id="line"></div>
+        <div hidden class="float split">
+          <div class="row">
+            <b>2019</b>
+            <b>2025</b>
+          </div>
+          <input aria-label="Comparison divider" type="range" value="50" />
+        </div>
+        <div class="float instruments">
+          <button
+            id="ruler"
+            title="Measure distance"
+            aria-label="Measure distance"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M2 16L16 2L22 8L8 22Z M6 12l3 3M10 8l3 3M14 4l3 3" />
+            </svg>
+          </button>
+          <button id="area" title="Measure area" aria-label="Measure area">
+            <svg viewBox="0 0 24 24">
+              <path stroke-dasharray="3 2" d="M3 3H21V21H3Z" />
+              <path d="M7 17L17 7M10 7h7v7" />
+            </svg>
+          </button>
+          <button id="print" title="Print map or save PDF" aria-label="Print">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6Z" />
+            </svg>
+          </button>
+        </div>
+        <div id="busy" hidden>Loading imagery…</div>
+        <div id="measure" hidden class="float">
+          <span id="reading"></span>
+          <button id="undo">Undo</button>
+          <button id="endMeasure">×</button>
+        </div>
+        <div id="toast" hidden></div>
+        <div id="coords"></div>
+      </section>
+    </main>
+    <footer>
+      By Murtaza bin Abbas
+      <span class="push">
+        Sentinel-2 &nbsp; · &nbsp; Dynamic World &nbsp; · &nbsp; Google Earth
+        Engine
+      </span>
+      <span class="push">COMSATS University Islamabad</span>
+    </footer>
+    <dialog>
+      <button id="close" aria-label="Close">✕</button>
+      <div id="content"></div>
+    </dialog>
+    <script src="vendor/leaflet.min.js"></script>
+    <script src="exports.js"></script>
+    <script src="atlas.js"></script>
+    <script src="raster.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
